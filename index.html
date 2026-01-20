@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>💘 A Tiny Valentine Quest</title>
+
+  <style>
+    :root{
+      --bg1:#0b1020; --bg2:#1a0b2e;
+      --card:#0f172aee; --text:#e5e7eb; --muted:#a7b0c0;
+      --pink:#ff4d8d; --gold:#ffcc66;
+      --shadow: 0 18px 60px rgba(0,0,0,.55);
+      --radius: 22px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+
+    body{
+      margin:0; min-height:100vh; color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(255,77,141,.2), transparent 55%),
+        radial-gradient(900px 700px at 80% 30%, rgba(255,204,102,.18), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      display:flex; align-items:center; justify-content:center;
+      padding:20px;
+    }
+
+    .card{
+      max-width:900px; width:100%;
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:26px;
+      border:1px solid rgba(255,255,255,.08);
+    }
+
+    h1{margin-top:0}
+    p{color:var(--muted)}
+
+    input{
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.15);
+      background:#020617;
+      color:white;
+      font-size:1rem;
+      width:100%;
+      max-width:260px;
+    }
+
+    button{
+      padding:12px 16px;
+      border-radius:14px;
+      border:none;
+      background:var(--pink);
+      color:white;
+      font-weight:800;
+      cursor:pointer;
+      margin-left:8px;
+    }
+
+    .msg{margin-top:10px; min-height:20px}
+
+    /* Chest */
+    .center{text-align:center}
+
+    .chest{
+      width:260px; height:180px;
+      margin:30px auto;
+      position:relative;
+      filter: drop-shadow(0 20px 35px rgba(0,0,0,.5));
+    }
+
+    .lid{
+      height:50%;
+      background:#9c531e;
+      border:6px solid #4a220b;
+      border-bottom:none;
+      border-radius:24px 24px 16px 16px;
+      transform-origin:50% 100%;
+      transition:transform 1s ease;
+    }
+
+    .box{
+      height:50%;
+      background:#7a3c17;
+      border:6px solid #4a220b;
+      border-radius:16px 16px 24px 24px;
+    }
+
+    .lock{
+      width:60px; height:50px;
+      background:#ffd27b;
+      border:4px solid #7a4a12;
+      border-radius:14px;
+      position:absolute;
+      left:50%; top:50%;
+      transform:translate(-50%,-20%);
+    }
+
+    .open .lid{transform:rotateX(70deg)}
+
+    /* HEARTBEAT */
+    @keyframes heartbeat{
+      0%{transform:scale(1)}
+      15%{transform:scale(1.12)}
+      30%{transform:scale(1)}
+      45%{transform:scale(1.16)}
+      70%{transform:scale(1)}
+    }
+
+    .open.heartbeat{
+      animation:heartbeat 1.15s infinite ease-in-out;
+    }
+
+    .heart{
+      display:inline-block;
+      animation:heartbeat 1.15s infinite;
+    }
+
+    .reveal{
+      display:none;
+      margin-top:20px;
+      font-size:1.8rem;
+      font-weight:900;
+      color:#ffe6ef;
+    }
+
+    .reveal.show{display:block}
+  </style>
+</head>
+
+<body>
+
+<div class="card center" id="screen"></div>
+
+<script>
+  /* 💖 CUSTOM NAMES */
+  const fiancesName = "Tsatsiii";
+  const yourName = "Thanhsibear";
+  const finalCode = "0214";
+  const finalMessage = "Will you be my Valentine?";
+
+  let step = 1;
+
+  function render(){
+    const s = document.getElementById("screen");
+
+    if(step === 1){
+      s.innerHTML = `
+        <h1>Hey ${fiancesName} 💌</h1>
+        <p>Decode this: LOV3 → replace the number with a letter</p>
+        <input id="a1" placeholder="Your answer"/>
+        <button onclick="check1()">Unlock</button>
+        <div class="msg" id="m1"></div>
+      `;
+    }
+
+    if(step === 2){
+      s.innerHTML = `
+        <h1>Nice 😏</h1>
+        <p>Shift each letter back by 1: IFBSU</p>
+        <input id="a2" placeholder="Decoded word"/>
+        <button onclick="check2()">Unlock</button>
+        <div class="msg" id="m2"></div>
+      `;
+    }
+
+    if(step === 3){
+      s.innerHTML = `
+        <h1>Treasure Time 🏴‍☠️</h1>
+        <p>Enter the 4-digit code</p>
+        <input id="a3" placeholder="####"/>
+        <button onclick="openChest()">Open</button>
+        <div class="msg" id="m3"></div>
+
+        <div class="chest" id="chest">
+          <div class="lid"></div>
+          <div class="box"></div>
+          <div class="lock"></div>
+        </div>
+
+        <div class="reveal" id="reveal">
+          <span class="heart">💓</span> ${finalMessage}<br/>
+          — ${yourName}
+        </div>
+      `;
+    }
+  }
+
+  function check1(){
+    if(document.getElementById("a1").value.toLowerCase() === "love"){
+      step=2; render();
+    } else document.getElementById("m1").innerText = "Try again 💭";
+  }
+
+  function check2(){
+    if(document.getElementById("a2").value.toLowerCase() === "heart"){
+      step=3; render();
+    } else document.getElementById("m2").innerText = "Almost 😄";
+  }
+
+  function openChest(){
+    if(document.getElementById("a3").value === finalCode){
+      const c = document.getElementById("chest");
+      c.classList.add("open","heartbeat");
+      document.getElementById("reveal").classList.add("show");
+    } else {
+      document.getElementById("m3").innerText = "Nope 😘 Try again";
+    }
+  }
+
+  render();
+</script>
+
+</body>
+</html>
